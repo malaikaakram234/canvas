@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Drawing App</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f4f4;
+      text-align:center;
+      margin:0;
+      padding:20px;
+    }
+
+    h1{
+      margin-bottom:20px;
+    }
+
+    .toolbar{
+      margin-bottom:15px;
+    }
+
+    button, input{
+      padding:10px;
+      margin:5px;
+      cursor:pointer;
+    }
+
+    canvas{
+      border:2px solid black;
+      background:white;
+      cursor:crosshair;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>HTML5 Canvas Drawing App</h1>
+
+  <div class="toolbar">
+    <label>Choose Brush Color:</label>
+    <input type="color" id="colorPicker" value="#000000">
+
+    <button id="clearBtn">Clear Screen</button>
+  </div>
+
+  <canvas id="drawingCanvas" width="900" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById("drawingCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const colorPicker = document.getElementById("colorPicker");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let drawing = false;
+
+    // Start Drawing
+    canvas.addEventListener("mousedown", (e) => {
+      drawing = true;
+      draw(e);
+    });
+
+    // Stop Drawing
+    canvas.addEventListener("mouseup", () => {
+      drawing = false;
+      ctx.beginPath();
+    });
+
+    // Stop if mouse leaves canvas
+    canvas.addEventListener("mouseleave", () => {
+      drawing = false;
+      ctx.beginPath();
+    });
+
+    // Draw on mouse move
+    canvas.addEventListener("mousemove", draw);
+
+    function draw(e) {
+      if (!drawing) return;
+
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = colorPicker.value;
+
+      const rect = canvas.getBoundingClientRect();
+
+      ctx.lineTo(
+        e.clientX - rect.left,
+        e.clientY - rect.top
+      );
+
+      ctx.stroke();
+
+      ctx.beginPath();
+
+      ctx.moveTo(
+        e.clientX - rect.left,
+        e.clientY - rect.top
+      );
+    }
+
+    // Clear Canvas
+    clearBtn.addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+
+</body>
+</html>
